@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "RadarSystem.Simulator/1.0.0": {
+        "dependencies": {
+          "RadarSystem.Core": "1.0.0"
+        },
+        "runtime": {
+          "RadarSystem.Simulator.dll": {}
+        }
+      },
+      "RadarSystem.Core/1.0.0": {
+        "runtime": {
+          "RadarSystem.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "RadarSystem.Simulator/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "RadarSystem.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

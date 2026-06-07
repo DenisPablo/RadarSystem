@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "ra3DeN20y1g=",
+  "success": true,
+  "projectFilePath": "/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Simulator/RadarSystem.Simulator.csproj",
+  "expectedPackageFiles": [
+    "/home/pablo/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.8/microsoft.aspnetcore.app.ref.10.0.8.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,53 +1,46 @@
 - [ ] **Fase 1: Preparación del Entorno**
     
-    - [ ] Crear la carpeta raíz del proyecto `RadarSystem` desde la terminal.
+    - [ X ] Crear la carpeta raíz del proyecto `RadarSystem` desde la terminal.
         
-    - [ ] Inicializar el archivo de solución global `.sln`.
+    - [ X ] Inicializar el archivo de solución global `.sln`.
         
-    - [ ] Crear la biblioteca de clases `RadarSystem.Core` apuntando a .NET 10.
+    - [ X ] Crear la biblioteca de clases `RadarSystem.Core` apuntando a .NET 10.
         
-    - [ ] Crear la aplicación de consola `RadarSystem.Simulator` apuntando a .NET 10.
+    - [ X ] Crear la aplicación de consola `RadarSystem.Simulator` apuntando a .NET 10.
         
-    - [ ] Vincular ambos proyectos a la solución `.sln`.
+    - [ X ] Vincular ambos proyectos a la solución `.sln`.
         
-    - [ ] Agregar la referencia de `Core` dentro del proyecto `Simulator`.
+    - [ X ] Agregar la referencia de `Core` dentro del proyecto `Simulator`.
         
-    - [ ] Compilar por primera vez (`dotnet build`) para verificar el entorno.
+    - [ X ] Compilar por primera vez (`dotnet build`) para verificar el entorno.
         
-- [ ] **Fase 2: El Núcleo Matemático (Core)**
-    
-    - [ ] Crear el enum `Classification` (`Drone`, `Fighter`, `Missile`).
-        
-    - [ ] Crear la clase base abstracta `AirThreat` con constructores primarios de C# 13.
-        
-    - [ ] Definir vectores `Position`, `Velocity`, y `Acceleration` usando `Vector3`.
-        
-    - [ ] Implementar el método `UpdatePhysics(float deltaTime)`.
-        
-    - [ ] Declarar el método abstracto de comportamiento `ApplyTacticalBehavior(float time)`.
+- [ X ] **Fase 2: El Núcleo Matemático (Core)**
+  - [ X ] Crear el enum `Classification` (`Drone`, `Fighter`, `Missile`).
+  - [ X ] Crear la clase base abstracta `AirThreat` con constructores primarios de C# 13.
+  - [ X ] Definir vectores `Position`, `Velocity`, y `Acceleration` usando `Vector3`.
+  - [ X ] Implementar el método `UpdatePhysics(float deltaTime)`.
+  - [ X ] Declarar el método abstracto de comportamiento `ApplyTacticalBehavior(float time)`
+  - [ X ] Crear la estructura/record inmutable `IncidentRecord` para el registro histórico (ID de amenaza, tipo, hora de detección, hora de finalización y coordenadas de origen).
         
 - [ ] **Fase 3: Comportamientos Tácticos**
     
-    - [ ] Crear `DroneThreat` (Velocidad baja, perturbaciones aleatorias de viento).
+    - [ X ] Crear `DroneThreat` (Velocidad baja, perturbaciones aleatorias de viento).
         
-    - [ ] Crear `MissileThreat` (Velocidad constante y puntería directa a coordenadas de impacto).
+    - [ X ] Crear `MissileThreat` (Velocidad constante y puntería directa a coordenadas de impacto).
         
-    - [ ] Crear `FighterThreat` (Lógica interna con temporizador para alterar aceleración lateral).
+    - [ X ] Crear `FighterThreat` (Lógica interna con temporizador para alterar aceleración lateral).
         
 - [ ] **Fase 4: Sensor de Radar (Ruido Gaussiano)**
     
-    - [ ] Crear la clase estática `RadarSensorSim`.
+    - [ X ] Crear la clase estática `RadarSensorSim`.
         
-    - [ ] Implementar el algoritmo matemático de Box-Muller para distribución normal.
+    - [ X ] Implementar el algoritmo matemático de Box-Muller para distribución normal.
         
-    - [ ] Desarrollar la función `GenerateNoisyDetection` (Posición ideal + Ruido).
+    - [ X ] Desarrollar la función `GenerateNoisyDetection` (Posición ideal + Ruido).
         
 - [ ] **Fase 5: Motor de Simulación y Exportación**
-    
-    - [ ] Configurar el bucle principal (`Simulation Loop`) en el `Program.cs`.
-        
-    - [ ] Desarrollar el generador masivo que corra en ráfagas de hilos para simular trayectorias completas.
-        
-    - [ ] Implementar la Humanización/Persistencia con `StreamWriter` para exportar el archivo `dataset_sintetico.csv`.
-        
-    - [ ] Validar la integridad del archivo CSV generado en disco.
+  - [ ] Configurar el bucle principal (`Simulation Loop`) en el `Program.cs`.
+  - [ ] Desarrollar el generador masivo que corra en ráfagas de hilos para simular trayectorias completas.
+  - [ ] Implementar la Humanización/Persistencia con `StreamWriter` para exportar el archivo `dataset_sintetico.csv`.
+  - [ ] Implementar un exportador paralelo para el historial de incidentes (`incidentes_log.csv`) que simule la caja negra del radar.
+  - [ ] Validar la integridad de ambos archivos CSV generados en disco.

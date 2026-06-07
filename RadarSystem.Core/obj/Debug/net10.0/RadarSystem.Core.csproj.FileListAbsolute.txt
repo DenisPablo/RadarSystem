@@ -1,0 +1,11 @@
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/bin/Debug/net10.0/RadarSystem.Core.deps.json
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/bin/Debug/net10.0/RadarSystem.Core.dll
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/bin/Debug/net10.0/RadarSystem.Core.pdb
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/obj/Debug/net10.0/RadarSystem.Core.GeneratedMSBuildEditorConfig.editorconfig
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/obj/Debug/net10.0/RadarSystem.Core.AssemblyInfoInputs.cache
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/obj/Debug/net10.0/RadarSystem.Core.AssemblyInfo.cs
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/obj/Debug/net10.0/RadarSystem.Core.csproj.CoreCompileInputs.cache
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/obj/Debug/net10.0/RadarSystem.Core.dll
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/obj/Debug/net10.0/refint/RadarSystem.Core.dll
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/obj/Debug/net10.0/RadarSystem.Core.pdb
+/home/pablo/Documentos/Codigo/RadarSystem/RadarSystem.Core/obj/Debug/net10.0/ref/RadarSystem.Core.dll
