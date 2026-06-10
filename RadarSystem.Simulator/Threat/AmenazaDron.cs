@@ -4,16 +4,16 @@ using RadarSystem.Core.Entities;
 
 namespace RadarSystem.Simulator.Threat;
 
-public class DroneThreat : AirThreat
+public class AmenazaDron : AmenazaAerea
 {
     private readonly Random _random = new();
     private const float WindIntensity = 0.8f;//Magnitud maximo de perturbación del viento (m/s²)
 
-    // Usamos el constructor base de AirThreat
-    public DroneThreat(Vector3 initialPosition, Vector3 initialVelocity) : base(initialPosition, initialVelocity)
+    // Usamos el constructor base de AmenazaAerea
+    public AmenazaDron(Vector3 initialPosition, Vector3 initialVelocity) : base(initialPosition, initialVelocity)
     {
-        Type = Classification.Dron;
-        RadarCrossSection = 0.5; //Sección transversal de un drone pequeño
+        Tipo = Clasificacion.Dron;
+        SeccionEficazRadar = 0.5; //Sección transversal de un drone pequeño
     }
 
     ///<summary>
@@ -32,7 +32,7 @@ public class DroneThreat : AirThreat
         float windZ = (float)(_random.NextDouble() * 2.0 - 1.0) * 0.1f;
 
         //Asignamos el vector de aceleración ruidoso por el viento.
-        Acceleration = new Vector3(
+        Aceleracion = new Vector3(
             windX * WindIntensity,
             windY * WindIntensity,
             windZ * WindIntensity

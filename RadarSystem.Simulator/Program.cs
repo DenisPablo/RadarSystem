@@ -63,16 +63,16 @@ public class Program
         Console.ResetColor();
 
         // 1. Inicializamos nuestra "Escuadra" de amenazas en el espacio aéreo (Posiciones en metros)
-        var airspaceThreats = new List<AirThreat>
+        var airspaceThreats = new List<AmenazaAerea>
         {
             // Dron: Vuela bajo (Z: 500m), lento (Velocidad Y: 35 m/s ≈ 126 km/h)
-            new DroneThreat(new Vector3(0, 0, 500), new Vector3(0, 35, 0)),
+            new AmenazaDron(new Vector3(0, 0, 500), new Vector3(0, 35, 0)),
 
             // Misil de Crucero: Ultra rápido (Velocidad Y: 250 m/s ≈ 900 km/h), va directo a destruir la base en (0, 5000, 10)
-            new MissileThreat(new Vector3(-1000, 0, 100), new Vector3(0, 5000, 10), 250f),
+            new AmenazaMisil(new Vector3(-1000, 0, 100), new Vector3(0, 5000, 10), 250f),
 
             // Avión de Caza: Altura de combate (Z: 6000m), supersónico (Velocidad Y: 350 m/s ≈ 1260 km/h)
-            new FighterThreat(new Vector3(2000, 0, 6000), new Vector3(0, 350, 0))
+            new AmenazaCaza(new Vector3(2000, 0, 6000), new Vector3(0, 350, 0))
         };
 
         // 2. Parámetros del Bucle de Simulación
@@ -99,7 +99,7 @@ public class Program
                 threat.UpdatePhysics(deltaTime);
 
                 // C. El sensor del Radar escanea la zona e inyecta el Ruido Gaussiano de Box-Muller
-                Vector3 radarPosition = RadarSensorSim.GenerateNoisyDetection(threat);
+                Vector3 radarPosition = SimuladorSensorRadar.GenerarDeteccionRuidosa(threat);
 
                 // D. Formateamos la salida para visualizar la diferencia en consola
                 PrintThreatTelemetry(threat, radarPosition);
@@ -143,9 +143,9 @@ public class Program
                 writer.WriteLine("velocidad_media,aceleracion_max,delta_altitud,variabilidad_giro,rcs_promedio,tipo_amenaza");
 
                 // Generamos cada categoría
-                GenerateThreatCategory(writer, Classification.Dron, 3333);
-                GenerateThreatCategory(writer, Classification.Caza, 3333);
-                GenerateThreatCategory(writer, Classification.Misil, 3334);
+                GenerateThreatCategory(writer, Clasificacion.Dron, 3333);
+                GenerateThreatCategory(writer, Clasificacion.Caza, 3333);
+                GenerateThreatCategory(writer, Clasificacion.Misil, 3334);
             }
 
             Console.ForegroundColor = ConsoleColor.Green;
@@ -163,7 +163,7 @@ public class Program
         Console.ReadKey();
     }
 
-    private static void GenerateThreatCategory(StreamWriter writer, Classification category, int count)
+    private static void GenerateThreatCategory(StreamWriter writer, Clasificacion category, int count)
     {
         // Alocamos arreglos una sola vez fuera del bucle para evitar Stack Overflow (CA2014) y optimizar el recolector de basura (GC)
         float[] speedsArray = new float[10];
@@ -180,20 +180,20 @@ public class Program
 
         for (int i = 0; i < count; i++)
         {
-            AirThreat threat = CreateRandomThreat(category);
-            float initialZ = threat.Position.Z;
+            AmenazaAerea threat = CreateRandomThreat(category);
+            float initialZ = threat.Posicion.Z;
 
             for (int step = 0; step < 10; step++)
             {
                 threat.ApplyTacticalBehavior(step * 1.0f);
                 threat.UpdatePhysics(1.0f);
 
-                speeds[step] = threat.Velocity.Length();
-                accelerations[step] = threat.Acceleration.Length();
-                directions[step] = threat.Velocity.LengthSquared() > 0 ? Vector3.Normalize(threat.Velocity) : Vector3.Zero;
+                speeds[step] = threat.Velocidad.Length();
+                accelerations[step] = threat.Aceleracion.Length();
+                directions[step] = threat.Velocidad.LengthSquared() > 0 ? Vector3.Normalize(threat.Velocidad) : Vector3.Zero;
                 
                 // Generamos ruido gaussiano para emular la fluctuación real del RCS en el sensor de radar (evita Data Leakage en ML.NET)
-                double baseRcs = threat.RadarCrossSection;
+                double baseRcs = threat.SeccionEficazRadar;
                 double u1 = _rand.NextDouble();
                 double u2 = _rand.NextDouble();
                 // Evitamos indeterminación logarítmica si u1 es cero
@@ -218,7 +218,7 @@ public class Program
             }
 
             // Calcular delta_altitud
-            float delta_altitud = threat.Position.Z - initialZ;
+            float delta_altitud = threat.Posicion.Z - initialZ;
 
             // Calcular variabilidad_giro (desviación estándar de los cambios de dirección sucesivos)
             float changeSum = 0;
@@ -241,7 +241,7 @@ public class Program
             for (int k = 0; k < 10; k++) rcsSum += rcsValues[k];
             double rcs_promedio = rcsSum / 10.0;
 
-            int tipo_amenaza = (int)threat.Type;
+            int tipo_amenaza = (int)threat.Tipo;
 
             // Escribir en formato CSV
             writer.WriteLine(string.Format(CultureInfo.InvariantCulture,
@@ -255,14 +255,14 @@ public class Program
         }
     }
 
-    private static AirThreat CreateRandomThreat(Classification type)
+    private static AmenazaAerea CreateRandomThreat(Clasificacion type)
     {
         Vector3 position;
         Vector3 velocity;
 
         switch (type)
         {
-            case Classification.Dron:
+            case Clasificacion.Dron:
                 // Altura Z: 100 - 1000m
                 position = new Vector3(
                     (float)(_rand.NextDouble() * 10000 - 5000),
@@ -277,9 +277,9 @@ public class Program
                     0 // El dron mantiene altitud aproximadamente
                 ));
                 velocity = dirDrone * speedDrone;
-                return new DroneThreat(position, velocity);
+                return new AmenazaDron(position, velocity);
 
-            case Classification.Caza:
+            case Clasificacion.Caza:
                 // Altura Z: 5000 - 12000m
                 position = new Vector3(
                     (float)(_rand.NextDouble() * 20000 - 10000),
@@ -294,9 +294,9 @@ public class Program
                     (float)(_rand.NextDouble() * 0.2 - 0.1) // El caza puede cambiar de altitud levemente
                 ));
                 velocity = dirFighter * speedFighter;
-                return new FighterThreat(position, velocity);
+                return new AmenazaCaza(position, velocity);
 
-            case Classification.Misil:
+            case Clasificacion.Misil:
                 // Altura Z: 10 - 100m
                 position = new Vector3(
                     (float)(_rand.NextDouble() * 10000 - 5000),
@@ -311,25 +311,25 @@ public class Program
                 );
                 // Velocidad: 250 - 400 m/s
                 float speedMissile = (float)(_rand.NextDouble() * 150 + 250);
-                return new MissileThreat(position, target, speedMissile);
+                return new AmenazaMisil(position, target, speedMissile);
 
             default:
                 throw new ArgumentException("Clasificación de amenaza no soportada.");
         }
     }
 
-    private static void PrintThreatTelemetry(AirThreat threat, Vector3 radarPos)
+    private static void PrintThreatTelemetry(AmenazaAerea threat, Vector3 radarPos)
     {
-        Console.Write($"[{threat.Id} - {threat.Type,-7}] ");
+        Console.Write($"[{threat.Id} - {threat.Tipo,-7}] ");
 
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.Write($"Real: ({threat.Position.X:F1}, {threat.Position.Y:F1}, {threat.Position.Z:F1}) ");
+        Console.Write($"Real: ({threat.Posicion.X:F1}, {threat.Posicion.Y:F1}, {threat.Posicion.Z:F1}) ");
 
         Console.ForegroundColor = ConsoleColor.Red;
         Console.Write($"| Radar: ({radarPos.X:F1}, {radarPos.Y:F1}, {radarPos.Z:F1}) ");
 
         Console.ForegroundColor = ConsoleColor.DarkGray;
-        float errorDistance = Vector3.Distance(threat.Position, radarPos);
+        float errorDistance = Vector3.Distance(threat.Posicion, radarPos);
         Console.WriteLine($"-> Error: {errorDistance:F2}m");
 
         Console.ResetColor();

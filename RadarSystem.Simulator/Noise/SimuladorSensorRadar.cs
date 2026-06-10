@@ -5,7 +5,7 @@ using RadarSystem.Core.Entities;
 
 namespace RadarSystem.Simulator.Noise;
 
-public static class RadarSensorSim
+public static class SimuladorSensorRadar
 {
     private static readonly Random _random = new();
 
@@ -39,7 +39,7 @@ public static class RadarSensorSim
     /// Escanea una amenaza en el espacio aéreo y devuelve su posición "sucia" o ruidosa,
     /// emulando el eco electromagnético real captado por la antena del radar.
     /// </summary>
-    public static Vector3 GenerateNoisyDetection(AirThreat threat)
+    public static Vector3 GenerarDeteccionRuidosa(AmenazaAerea amenaza)
     {
         // Generamos un factor de ruido gaussiano independiente para cada uno de los tres ejes tridimensionales
         float noiseX = GenerateNextGaussian() * RadarErrorStandardDeviation;
@@ -50,6 +50,6 @@ public static class RadarSensorSim
         Vector3 radarNoise = new(noiseX, noiseY, noiseZ);
 
         // La posición percibida por el radar es la suma de la posición física real más el ruido ambiental
-        return threat.Position + radarNoise;
+        return amenaza.Posicion + radarNoise;
     }
 }

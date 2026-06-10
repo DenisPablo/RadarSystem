@@ -2,15 +2,15 @@ using System.Numerics;
 
 namespace RadarSystem.Core.Entities;
 
-public abstract class AirThreat(Vector3 initialPosition, Vector3 initialVelocity)
+public abstract class AmenazaAerea(Vector3 initialPosition, Vector3 initialVelocity)
 {
     public Guid Id { get; } = Guid.NewGuid();
-    public Classification Type { get; protected set; }
-    public double RadarCrossSection { get; protected set; }
+    public Clasificacion Tipo { get; protected set; }
+    public double SeccionEficazRadar { get; protected set; }
 
-    public Vector3 Position { get; protected set; } = initialPosition;
-    public Vector3 Velocity { get; protected set; } = initialVelocity;
-    public Vector3 Acceleration { get; protected set; } = Vector3.Zero;
+    public Vector3 Posicion { get; protected set; } = initialPosition;
+    public Vector3 Velocidad { get; protected set; } = initialVelocity;
+    public Vector3 Aceleracion { get; protected set; } = Vector3.Zero;
 
     ///<summary>
     /// Actualiza la fisica ideal del objeto basado en cinemática clasica paso a paso
@@ -18,8 +18,8 @@ public abstract class AirThreat(Vector3 initialPosition, Vector3 initialVelocity
     /// <param name="deltaTime"></param>
     public virtual void UpdatePhysics(float deltaTime)
     {
-        Velocity += Acceleration * deltaTime;
-        Position += Velocity * deltaTime;
+        Velocidad += Aceleracion * deltaTime;
+        Posicion += Velocidad * deltaTime;
     }
 
     ///<summary>

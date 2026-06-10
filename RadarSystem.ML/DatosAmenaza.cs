@@ -2,7 +2,7 @@ using Microsoft.ML.Data;
 
 namespace RadarSystem.ML;
 
-public class ThreatData
+public class DatosAmenaza
 {
     [LoadColumn(0)]
     public float VelocidadMedia {get; set;}
