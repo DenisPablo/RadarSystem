@@ -1,0 +1,26 @@
+## Core Build Outputs
+**/bin/
+**/obj/
+
+## IDE and Editor Files
+.vs/
+.vscode/
+.idea/
+.obsidian/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## OS Files
+.DS_Store
+Thumbs.db
+
+## Test & Coverage Outputs
+TestResults/
+*.swp
+
+## Project Generated Outputs (Synthetic Datasets)
+*.csv
+dataset_sintetico.csv
+incidentes_log.csv

@@ -1,4 +1,4 @@
-- [ ] **Fase 1: Preparación del Entorno**
+- [ X ] **Fase 1: Preparación del Entorno**
     
     - [ X ] Crear la carpeta raíz del proyecto `RadarSystem` desde la terminal.
         
@@ -22,7 +22,7 @@
   - [ X ] Declarar el método abstracto de comportamiento `ApplyTacticalBehavior(float time)`
   - [ X ] Crear la estructura/record inmutable `IncidentRecord` para el registro histórico (ID de amenaza, tipo, hora de detección, hora de finalización y coordenadas de origen).
         
-- [ ] **Fase 3: Comportamientos Tácticos**
+- [ X ] **Fase 3: Comportamientos Tácticos**
     
     - [ X ] Crear `DroneThreat` (Velocidad baja, perturbaciones aleatorias de viento).
         
@@ -30,7 +30,7 @@
         
     - [ X ] Crear `FighterThreat` (Lógica interna con temporizador para alterar aceleración lateral).
         
-- [ ] **Fase 4: Sensor de Radar (Ruido Gaussiano)**
+- [ X ] **Fase 4: Sensor de Radar (Ruido Gaussiano)**
     
     - [ X ] Crear la clase estática `RadarSensorSim`.
         
@@ -38,9 +38,9 @@
         
     - [ X ] Desarrollar la función `GenerateNoisyDetection` (Posición ideal + Ruido).
         
-- [ ] **Fase 5: Motor de Simulación y Exportación**
-  - [ ] Configurar el bucle principal (`Simulation Loop`) en el `Program.cs`.
-  - [ ] Desarrollar el generador masivo que corra en ráfagas de hilos para simular trayectorias completas.
-  - [ ] Implementar la Humanización/Persistencia con `StreamWriter` para exportar el archivo `dataset_sintetico.csv`.
-  - [ ] Implementar un exportador paralelo para el historial de incidentes (`incidentes_log.csv`) que simule la caja negra del radar.
-  - [ ] Validar la integridad de ambos archivos CSV generados en disco.
+- [ X ] **Fase 5: Motor de Simulación y Exportación**
+  - [ X ] Configurar el bucle principal (`Simulation Loop`) en el `Program.cs`.
+  - [ X ] Desarrollar el generador masivo que corra en ráfagas de hilos para simular trayectorias completas.
+  - [ X]  Implementar la Humanización/Persistencia con `StreamWriter` para exportar el archivo `dataset_sintetico.csv`.
+  - [ X ] Implementar un exportador paralelo para el historial de incidentes (`incidentes_log.csv`) que simule la caja negra del radar.
+  - [ X ] Validar la integridad de ambos archivos CSV generados en disco.
