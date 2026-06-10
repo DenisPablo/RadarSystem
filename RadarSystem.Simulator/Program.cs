@@ -143,9 +143,9 @@ public class Program
                 writer.WriteLine("velocidad_media,aceleracion_max,delta_altitud,variabilidad_giro,rcs_promedio,tipo_amenaza");
 
                 // Generamos cada categoría
-                GenerateThreatCategory(writer, Classification.Drone, 3333);
-                GenerateThreatCategory(writer, Classification.Fighter, 3333);
-                GenerateThreatCategory(writer, Classification.Missile, 3334);
+                GenerateThreatCategory(writer, Classification.Dron, 3333);
+                GenerateThreatCategory(writer, Classification.Caza, 3333);
+                GenerateThreatCategory(writer, Classification.Misil, 3334);
             }
 
             Console.ForegroundColor = ConsoleColor.Green;
@@ -262,7 +262,7 @@ public class Program
 
         switch (type)
         {
-            case Classification.Drone:
+            case Classification.Dron:
                 // Altura Z: 100 - 1000m
                 position = new Vector3(
                     (float)(_rand.NextDouble() * 10000 - 5000),
@@ -279,7 +279,7 @@ public class Program
                 velocity = dirDrone * speedDrone;
                 return new DroneThreat(position, velocity);
 
-            case Classification.Fighter:
+            case Classification.Caza:
                 // Altura Z: 5000 - 12000m
                 position = new Vector3(
                     (float)(_rand.NextDouble() * 20000 - 10000),
@@ -296,7 +296,7 @@ public class Program
                 velocity = dirFighter * speedFighter;
                 return new FighterThreat(position, velocity);
 
-            case Classification.Missile:
+            case Classification.Misil:
                 // Altura Z: 10 - 100m
                 position = new Vector3(
                     (float)(_rand.NextDouble() * 10000 - 5000),

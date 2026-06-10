@@ -15,7 +15,7 @@ public class FighterThreat : AirThreat
     public FighterThreat(Vector3 initialPosition, Vector3 initialVelocity)
         : base(initialPosition, initialVelocity)
     {
-        Type = Classification.Fighter;
+        Type = Classification.Caza;
 
         // Un caza convencional es una masa enorme de metal y motores expuestos.
         // Su firma de radar (RCS) es alta, lo que facilita su detección a gran distancia.

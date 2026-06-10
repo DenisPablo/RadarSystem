@@ -11,7 +11,7 @@ public class MissileThreat : AirThreat
     public MissileThreat(Vector3 initialPosition, Vector3 targetPosition, float speedMetersPerSecond)
         : base(initialPosition, Vector3.Zero)
     {
-        Type = Classification.Missile;
+        Type = Classification.Misil;
         TargetPosition = targetPosition;
         _cruiseSpeed = speedMetersPerSecond;
         

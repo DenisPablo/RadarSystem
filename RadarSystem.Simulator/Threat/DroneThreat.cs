@@ -12,7 +12,7 @@ public class DroneThreat : AirThreat
     // Usamos el constructor base de AirThreat
     public DroneThreat(Vector3 initialPosition, Vector3 initialVelocity) : base(initialPosition, initialVelocity)
     {
-        Type = Classification.Drone;
+        Type = Classification.Dron;
         RadarCrossSection = 0.5; //Sección transversal de un drone pequeño
     }
 
