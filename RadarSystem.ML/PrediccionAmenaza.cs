@@ -8,5 +8,5 @@ public class PrediccionAmenaza
     public uint EtiquetaPredicha { get; set; }
 
     [ColumnName("Score")]
-    public float[] Puntaje { get; set; }
+    public float[] Puntaje { get; set; } = null!;
 }
