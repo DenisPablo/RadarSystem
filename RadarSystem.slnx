@@ -3,4 +3,5 @@
   <Project Path="RadarSystem.Simulator/RadarSystem.Simulator.csproj" />
   <Project Path="RadarSystem.ML/RadarSystem.ML.csproj" />
   <Project Path="RadarSystem.Tracking/RadarSystem.Tracking.csproj" />
+  <Project Path="RadarSystem.WebApi/RadarSystem.WebApi.csproj" />
 </Solution>
