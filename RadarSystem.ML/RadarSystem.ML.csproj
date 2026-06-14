@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -13,6 +13,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RadarSystem.Core\RadarSystem.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Modelos\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

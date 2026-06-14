@@ -348,7 +348,7 @@ public class Program
         string absolutePathCsv = Path.GetFullPath(filepathCsv);
 
         string filenameModelo = "modelo_entrenado.zip";
-        string filepathModelo = Path.Combine(AppContext.BaseDirectory, "../../../..", filenameModelo);
+        string filepathModelo = Path.Combine(AppContext.BaseDirectory, "../../../../RadarSystem.ML/Modelos", filenameModelo);
         string absolutePathModelo = Path.GetFullPath(filepathModelo);
 
         if (!File.Exists(absolutePathCsv))
@@ -396,7 +396,7 @@ public class Program
         string absolutePathCsv = Path.GetFullPath(filepathCsv);
 
         string filenameModelo = "modelo_entrenado_gbm.zip";
-        string filepathModelo = Path.Combine(AppContext.BaseDirectory, "../../../..", filenameModelo);
+        string filepathModelo = Path.Combine(AppContext.BaseDirectory, "../../../../RadarSystem.ML/Modelos", filenameModelo);
         string absolutePathModelo = Path.GetFullPath(filepathModelo);
 
         if (!File.Exists(absolutePathCsv))
@@ -443,8 +443,8 @@ public class Program
         string filepathCsv = Path.Combine(AppContext.BaseDirectory, "../../../..", filenameCsv);
         string absolutePathCsv = Path.GetFullPath(filepathCsv);
 
-        string fileSdca = Path.Combine(AppContext.BaseDirectory, "../../../..", "modelo_entrenado.zip");
-        string fileGbm = Path.Combine(AppContext.BaseDirectory, "../../../..", "modelo_entrenado_gbm.zip");
+        string fileSdca = Path.Combine(AppContext.BaseDirectory, "../../../../RadarSystem.ML/Modelos", "modelo_entrenado.zip");
+        string fileGbm = Path.Combine(AppContext.BaseDirectory, "../../../../RadarSystem.ML/Modelos", "modelo_entrenado_gbm.zip");
 
         if (!File.Exists(absolutePathCsv))
         {

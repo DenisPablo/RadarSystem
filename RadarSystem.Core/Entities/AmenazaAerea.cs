@@ -4,9 +4,12 @@ namespace RadarSystem.Core.Entities;
 
 public abstract class AmenazaAerea(Vector3 initialPosition, Vector3 initialVelocity)
 {
-    public Guid Id { get; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.NewGuid(); // Set es temporal debe quitarse luego de las pruebas
     public Clasificacion Tipo { get; protected set; }
     public double SeccionEficazRadar { get; protected set; }
+
+    public float Rcs => (float)SeccionEficazRadar;
+    public Clasificacion TipoReal => Tipo;
 
     public Vector3 Posicion { get; protected set; } = initialPosition;
     public Vector3 Velocidad { get; protected set; } = initialVelocity;

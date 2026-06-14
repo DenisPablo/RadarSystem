@@ -157,3 +157,19 @@ graph TD
     - Pruebas de estrés y límites sobre el algoritmo de Box-Muller para validar que la dispersión cumpla con la desviación estándar configurada.
         
     - Pruebas de integración del pipeline completo para asegurar cero pérdidas de tramas concurrentes.
+
+---
+
+## 6. Lazo de Retroalimentación de Operadores de Radar (Dataset Real y Postgres)
+
+Para refinar de manera continua el modelo de clasificación de IA con telemetría del mundo real, el sistema implementará un lazo de retroalimentación (Feedback Loop) gobernado por las validaciones de los operadores humanos de radar:
+
+1. **Rastreo de Detecciones**: Cada amenaza aérea detectada e inferida por la IA se registrará en una base de datos centralizada **PostgreSQL**.
+2. **Validación del Operador**: El operador de radar tendrá la capacidad de interactuar con el registro táctico a través del panel visual para realizar dos verificaciones:
+   - **Confirmación de Objeto**: Indicar si el eco del radar corresponde efectivamente a un objeto físico real detectado (`Confirmado` o `Falso Positivo`).
+   - **Coincidencia de Predicción**: En caso de ser confirmado, el operador deberá contrastar y registrar si la clasificación predicha por el modelo de ML.NET coincidió con la naturaleza física del objeto confirmado (por ejemplo, mediante reconocimiento visual de largo alcance o signatura térmica).
+3. **Panel de Administración**: Se dispondrá de una interfaz administrativa dedicada donde el operador/administrador podrá gestionar el ciclo de vida del sistema de IA y sus datos históricos:
+   - **Carga de Modelos**: Subir nuevos modelos binarios (`modelo.zip`) reentrenados y actualizados.
+   - **Gestión Histórica**: Consultar, filtrar y administrar el histórico de detecciones guardado en PostgreSQL, permitiendo marcar registros como confirmados o sin confirmar.
+   - **Exportación de Datos**: Un botón de exportación para descargar un archivo CSV que contenga únicamente los registros confirmados por el operador, estructurado con el formato exacto del pipeline de entrenamiento (`velocidad_media`, `aceleracion_max`, `delta_altitud`, `variabilidad_giro`, `rcs_promedio`, `tipo_amenaza`).
+4. **Optimización del Dataset**: Las validaciones positivas se integrarán como datos de entrenamiento etiquetados de alta calidad para depurar y actualizar el modelo periódicamente con datos históricos "reales", logrando una precisión progresiva del sistema en escenarios reales.
