@@ -7,6 +7,7 @@ using System.Threading;
 using RadarSystem.Core.Entities;
 using RadarSystem.Simulator.Noise;
 using RadarSystem.Simulator.Threat;
+using RadarSystem.ML;
 
 namespace RadarSystem.Simulator;
 
@@ -26,7 +27,10 @@ public class Program
             Console.ResetColor();
             Console.WriteLine("1. Iniciar Simulación de Vuelo en Tiempo Real");
             Console.WriteLine("2. Generar y Exportar Dataset Sintético CSV (10,000 registros)");
-            Console.WriteLine("3. Salir");
+            Console.WriteLine("3. Entrenar Modelo de IA (SDCA)");
+            Console.WriteLine("4. Entrenar Modelo de IA (LightGBM)");
+            Console.WriteLine("5. Ejecutar Comparativa (SDCA vs LightGBM)");
+            Console.WriteLine("6. Salir");
             Console.Write("\nSeleccione una opción: ");
 
             string? option = Console.ReadLine();
@@ -39,6 +43,18 @@ public class Program
                 RunDatasetGeneration();
             }
             else if (option == "3")
+            {
+                RunModelTraining();
+            }
+            else if (option == "4")
+            {
+                RunLightGbmTraining();
+            }
+            else if (option == "5")
+            {
+                RunModelComparison();
+            }
+            else if (option == "6")
             {
                 Console.WriteLine("Saliendo del simulador. ¡Hasta pronto!");
                 break;
@@ -315,6 +331,237 @@ public class Program
 
             default:
                 throw new ArgumentException("Clasificación de amenaza no soportada.");
+        }
+    }
+
+    private static void RunModelTraining()
+    {
+        Console.Clear();
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine("=============================================================");
+        Console.WriteLine("🧠 ENTRENAMIENTO DE CLASIFICADOR DE AMENAZAS (SDCA)");
+        Console.WriteLine("=============================================================");
+        Console.ResetColor();
+
+        string filenameCsv = "dataset_sintetico.csv";
+        string filepathCsv = Path.Combine(AppContext.BaseDirectory, "../../../..", filenameCsv);
+        string absolutePathCsv = Path.GetFullPath(filepathCsv);
+
+        string filenameModelo = "modelo_entrenado.zip";
+        string filepathModelo = Path.Combine(AppContext.BaseDirectory, "../../../../RadarSystem.ML/Modelos", filenameModelo);
+        string absolutePathModelo = Path.GetFullPath(filepathModelo);
+
+        if (!File.Exists(absolutePathCsv))
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"[ERROR] No se encuentra el dataset en: {absolutePathCsv}");
+            Console.WriteLine("Por favor, genere el dataset primero utilizando la opción 2 del menú.");
+            Console.ResetColor();
+            Console.WriteLine("\nPresione cualquier tecla para volver al menú...");
+            Console.ReadKey();
+            return;
+        }
+
+        try
+        {
+            var entrenador = new EntrenadorSdca(absolutePathCsv, absolutePathModelo);
+            entrenador.EntrenarEvaluarYGuardar();
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("\n[ÉXITO] ¡Proceso de entrenamiento y evaluación finalizado!");
+            Console.ResetColor();
+        }
+        catch (Exception ex)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"\n[ERROR] Ocurrió un error inesperado durante el entrenamiento: {ex.Message}");
+            Console.ResetColor();
+        }
+
+        Console.WriteLine("\nPresione cualquier tecla para volver al menú...");
+        Console.ReadKey();
+    }
+
+    private static void RunLightGbmTraining()
+    {
+        Console.Clear();
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine("=============================================================");
+        Console.WriteLine("🧠 ENTRENAMIENTO DE CLASIFICADOR DE AMENAZAS (LIGHTGBM)");
+        Console.WriteLine("=============================================================");
+        Console.ResetColor();
+
+        string filenameCsv = "dataset_sintetico.csv";
+        string filepathCsv = Path.Combine(AppContext.BaseDirectory, "../../../..", filenameCsv);
+        string absolutePathCsv = Path.GetFullPath(filepathCsv);
+
+        string filenameModelo = "modelo_entrenado_gbm.zip";
+        string filepathModelo = Path.Combine(AppContext.BaseDirectory, "../../../../RadarSystem.ML/Modelos", filenameModelo);
+        string absolutePathModelo = Path.GetFullPath(filepathModelo);
+
+        if (!File.Exists(absolutePathCsv))
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"[ERROR] No se encuentra el dataset en: {absolutePathCsv}");
+            Console.WriteLine("Por favor, genere el dataset primero utilizando la opción 2 del menú.");
+            Console.ResetColor();
+            Console.WriteLine("\nPresione cualquier tecla para volver al menú...");
+            Console.ReadKey();
+            return;
+        }
+
+        try
+        {
+            var entrenador = new EntrenadorGbm(absolutePathCsv, absolutePathModelo);
+            entrenador.EntrenarEvaluarYGuardar();
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("\n[ÉXITO] ¡Proceso de entrenamiento y evaluación finalizado!");
+            Console.ResetColor();
+        }
+        catch (Exception ex)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"\n[ERROR] Ocurrió un error inesperado durante el entrenamiento: {ex.Message}");
+            Console.ResetColor();
+        }
+
+        Console.WriteLine("\nPresione cualquier tecla para volver al menú...");
+        Console.ReadKey();
+    }
+
+    private static void RunModelComparison()
+    {
+        Console.Clear();
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine("=============================================================");
+        Console.WriteLine("📊 COMPARATIVA DE MODELOS DE CLASIFICACIÓN (SDCA VS LIGHTGBM)");
+        Console.WriteLine("=============================================================");
+        Console.ResetColor();
+
+        string filenameCsv = "dataset_sintetico.csv";
+        string filepathCsv = Path.Combine(AppContext.BaseDirectory, "../../../..", filenameCsv);
+        string absolutePathCsv = Path.GetFullPath(filepathCsv);
+
+        string fileSdca = Path.Combine(AppContext.BaseDirectory, "../../../../RadarSystem.ML/Modelos", "modelo_entrenado.zip");
+        string fileGbm = Path.Combine(AppContext.BaseDirectory, "../../../../RadarSystem.ML/Modelos", "modelo_entrenado_gbm.zip");
+
+        if (!File.Exists(absolutePathCsv))
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"[ERROR] No se encuentra el dataset en: {absolutePathCsv}");
+            Console.WriteLine("Por favor, genere el dataset primero utilizando la opción 2 del menú.");
+            Console.ResetColor();
+            Console.WriteLine("\nPresione cualquier tecla para volver al menú...");
+            Console.ReadKey();
+            return;
+        }
+
+        try
+        {
+            Console.WriteLine("\n[1/2] Entrenando Modelo Lineal (SDCA)...");
+            var entrenadorSdca = new EntrenadorSdca(absolutePathCsv, Path.GetFullPath(fileSdca));
+            var resSdca = entrenadorSdca.EntrenarEvaluarYGuardar();
+
+            Console.WriteLine("\n[2/2] Entrenando Bosque de Decisión (LightGBM)...");
+            var entrenadorGbm = new EntrenadorGbm(absolutePathCsv, Path.GetFullPath(fileGbm));
+            var resGbm = entrenadorGbm.EntrenarEvaluarYGuardar();
+
+            Console.Clear();
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("=======================================================================");
+            Console.WriteLine("📊 TABLA COMPARATIVA: CLASIFICADORES DE AMENAZAS TÁCTICAS");
+            Console.WriteLine("=======================================================================");
+            Console.ResetColor();
+
+            Console.WriteLine("{0,-30} | {1,-18} | {2,-18}", "Métrica / Parámetro", "SDCA (Lineal)", "LightGBM (Árboles)");
+            Console.WriteLine(new string('-', 71));
+
+            Console.Write("{0,-30} | ", "Tiempo de Cómputo (ms)");
+            PintarValorComparativo(resSdca.TiempoEntrenamientoMs, resGbm.TiempoEntrenamientoMs, true, $"{resSdca.TiempoEntrenamientoMs} ms", $"{resGbm.TiempoEntrenamientoMs} ms");
+
+            Console.Write("{0,-30} | ", "Precisión Global (Micro)");
+            PintarValorComparativo(resSdca.MicroAccuracy, resGbm.MicroAccuracy, false, $"{resSdca.MicroAccuracy:P2}", $"{resGbm.MicroAccuracy:P2}");
+
+            Console.Write("{0,-30} | ", "Precisión Promedio (Macro)");
+            PintarValorComparativo(resSdca.MacroAccuracy, resGbm.MacroAccuracy, false, $"{resSdca.MacroAccuracy:P2}", $"{resGbm.MacroAccuracy:P2}");
+
+            Console.Write("{0,-30} | ", "Pérdida Logarítmica (LogLoss)");
+            PintarValorComparativo(resSdca.LogLoss, resGbm.LogLoss, true, $"{resSdca.LogLoss:F4}", $"{resGbm.LogLoss:F4}");
+
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("=======================================================================");
+            Console.ResetColor();
+            
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("📌 CONCLUSIÓN:");
+            Console.ResetColor();
+            if (resGbm.MicroAccuracy > resSdca.MicroAccuracy)
+            {
+                Console.WriteLine("El modelo LightGBM (No Lineal) tiene una mejor precisión predictiva general.");
+            }
+            else if (resGbm.MicroAccuracy < resSdca.MicroAccuracy)
+            {
+                Console.WriteLine("El modelo SDCA (Lineal) tiene una precisión predictiva superior.");
+            }
+            else
+            {
+                Console.WriteLine("Ambos modelos tienen la misma precisión predictiva.");
+            }
+
+            if (resSdca.TiempoEntrenamientoMs < resGbm.TiempoEntrenamientoMs)
+            {
+                Console.WriteLine("El entrenamiento de SDCA fue más rápido que el de LightGBM.");
+            }
+            else if (resSdca.TiempoEntrenamientoMs > resGbm.TiempoEntrenamientoMs)
+            {
+                Console.WriteLine("El entrenamiento de LightGBM fue más rápido que el de SDCA.");
+            }
+            else
+            {
+                Console.WriteLine("Ambos modelos tardaron el mismo tiempo en entrenarse.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"\n[ERROR] Ocurrió un error al ejecutar la comparativa: {ex.Message}");
+            Console.ResetColor();
+        }
+
+        Console.WriteLine("\nPresione cualquier tecla para volver al menú...");
+        Console.ReadKey();
+    }
+
+    private static void PintarValorComparativo(double valSdca, double valGbm, bool menorEsMejor, string stringSdca, string stringGbm)
+    {
+        bool sdcaEsMejor = menorEsMejor ? (valSdca < valGbm) : (valSdca > valGbm);
+        bool gbmEsMejor = menorEsMejor ? (valGbm < valSdca) : (valGbm > valSdca);
+
+        if (sdcaEsMejor)
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.Write("{0,-18}", stringSdca + " (Mejor)");
+            Console.ResetColor();
+            Console.Write(" | ");
+            Console.Write("{0,-18}", stringGbm);
+            Console.WriteLine();
+        }
+        else if (gbmEsMejor)
+        {
+            Console.Write("{0,-18}", stringSdca);
+            Console.Write(" | ");
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.Write("{0,-18}", stringGbm + " (Mejor)");
+            Console.ResetColor();
+            Console.WriteLine();
+        }
+        else
+        {
+            Console.Write("{0,-18}", stringSdca);
+            Console.Write(" | ");
+            Console.Write("{0,-18}", stringGbm);
+            Console.WriteLine();
         }
     }
 
