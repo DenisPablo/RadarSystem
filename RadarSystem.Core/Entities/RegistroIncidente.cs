@@ -9,5 +9,7 @@ public readonly record struct RegistroIncidente(
     DateTime HoraDeteccion,
     Vector3 PosicionOrigen,
     Vector3 UltimaPosicionConocida,
-    bool EstaNeutralizado
+    bool EstaNeutralizado,
+    bool? Confirmado = null,
+    bool? CoincidePrediccion = null
 );

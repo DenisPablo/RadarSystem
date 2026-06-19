@@ -1,53 +1,41 @@
 using System;
 using System.Threading.Tasks;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RadarSystem.Infrastructure.Data;
+using RadarSystem.Tracking.Cu.Incidentes;
 using RadarSystem.WebApi.DTOs;
 
 namespace RadarSystem.WebApi.Controllers;
 
 [ApiController]
 [Route("api/radar/incidentes")]
-public class IncidentesController(RadarDbContext context) : ControllerBase
+public class IncidentesController(IMediator mediator) : ControllerBase
 {
-    private readonly RadarDbContext _context = context;
+    private readonly IMediator _mediator = mediator;
 
     [HttpGet]
     public async Task<IActionResult> ObtenerTodos()
     {
-        var incidentes = await _context.Incidentes
-            .OrderByDescending(x => x.HoraDeteccion)
-            .ToListAsync();
-
+        var incidentes = await _mediator.Send(new ObtenerIncidentesQuery());
         return Ok(incidentes);
     }
 
     [HttpPut("{idAmenaza}/feedback")]
     public async Task<IActionResult> RegistrarFeedback(Guid idAmenaza, [FromBody] FeedbackIncidenteDto dto)
     {
-        var incidente = await _context.Incidentes.FirstOrDefaultAsync(x => x.IdAmenaza == idAmenaza);
+        var command = new RegistrarFeedbackComando(idAmenaza, dto.Confirmado, dto.CoincidePrediccion);
+        var incidente = await _mediator.Send(command);
 
         if (incidente == null)
         {
             return NotFound(new { Mensaje = $"No se encontró ningún incidente registrado para la amenaza con ID {idAmenaza}" });
         }
 
-        incidente.Confirmado = dto.Confirmado?.ToLower() switch
-        {
-            "confirmado" or "true" => true,
-            "falso positivo" or "false" => false,
-            _ => null
-        };
-        incidente.CoincidePrediccion = dto.CoincidePrediccion;
-
-        await _context.SaveChangesAsync();
-
         return Ok(new
         {
             Mensaje = $"Feedback registrado con éxito para la traza #{idAmenaza.ToString()[..8].ToUpper()}.",
-            Confirmado = incidente.Confirmado,
-            CoincidePrediccion = incidente.CoincidePrediccion
+            Confirmado = incidente?.Confirmado,
+            CoincidePrediccion = incidente?.CoincidePrediccion
         });
     }
 }
