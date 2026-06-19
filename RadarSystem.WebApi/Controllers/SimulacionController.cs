@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using RadarSystem.Tracking.Cu.Simulacion;
 using RadarSystem.WebApi.DTOs;
 
@@ -8,42 +8,52 @@ namespace RadarSystem.WebApi.Controllers;
 
 [ApiController]
 [Route("api/v1/[controller]")]
-public class SimulacionController : ControllerBase
+public class SimulacionController(IServicioSimulacion servicioSimulacion, IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public SimulacionController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
+    private readonly IMediator _mediator = mediator;
+    private readonly IServicioSimulacion _servicioSimulacion = servicioSimulacion;
 
     [HttpPost("Iniciar")]
     public async Task<IActionResult> IniciarSimulacion()
     {
-        var comando = new IniciarSimulacionComando();
-        bool exito = await _mediator.Send(comando);
-
-        string marcaDeTiempo = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-
-        if (!exito)
+        if (_servicioSimulacion.EstaActiva)
         {
-            var respuestaFallo = new RespuestaSimulacionDto
-            (
-                exito,
-                "No se pudo iniciar la simulación.",
-                marcaDeTiempo
-            );
-
-            return BadRequest(respuestaFallo);
+            return BadRequest(
+                new RespuestaSimulacionDto(
+                    false,
+                    "La simulación ya está activa.",
+                    DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+                    ));
         }
 
-        var respuestaExito = new RespuestaSimulacionDto
-        (
-            exito,
-            "Simulación iniciada correctamente.",
-            marcaDeTiempo
-        );
+        await _servicioSimulacion.IniciarSimulacionAsync();
 
-        return Ok(respuestaExito);
+        return Ok(new RespuestaSimulacionDto(
+            true,
+            "Simulacion Iniciada",
+            DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+            ));
+    }
+
+    [HttpPost("Detener")]
+    public async Task<IActionResult> DetenerSimulacion()
+    {
+        if (!_servicioSimulacion.EstaActiva)
+        {
+            return BadRequest(
+                new RespuestaSimulacionDto(
+                    false,
+                    "La simulación no está activa.",
+                    DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+                    ));
+        }
+
+        await _servicioSimulacion.DetenerSimulacionAsync();
+
+        return Ok(new RespuestaSimulacionDto(
+            true,
+            "Simulacion Detenida",
+            DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+            ));
     }
 }

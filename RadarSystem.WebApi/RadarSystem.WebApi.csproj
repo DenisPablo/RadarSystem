@@ -9,11 +9,13 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.8" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\RadarSystem.Tracking\RadarSystem.Tracking.csproj" />
     <ProjectReference Include="..\RadarSystem.Simulator\RadarSystem.Simulator.csproj" />
+    <ProjectReference Include="..\RadarSystem.Infrastructure.Data\RadarSystem.Infrastructure.Data.csproj" />
   </ItemGroup>
 
 </Project>

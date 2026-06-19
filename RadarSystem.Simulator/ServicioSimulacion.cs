@@ -3,22 +3,27 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using RadarSystem.Core.Entities;
+using RadarSystem.Core.Interfaces;
+using RadarSystem.ML;
 using RadarSystem.Tracking;
 using RadarSystem.Tracking.Algoritmos;
 using RadarSystem.Tracking.Cu.Simulacion;
-using RadarSystem.ML;
 
 namespace RadarSystem.Simulator;
 
-public class ServicioSimulacion : IServicioSimulacion
+public class ServicioSimulacion(IServicioTransmisionTactica transmisor, IServiceScopeFactory scopeFactory) : IServicioSimulacion
 {
     private CancellationTokenSource? _cts;
     private Task? _tareaSimulacion;
 
     private readonly MotorFisico _motorFisico = new();
     private readonly Dictionary<Guid, FiltroKalman3D> _filtrosPorAmenaza = new();
+    private readonly Dictionary<Guid, Vector3> _origenesPorAmenaza = new();
     private readonly ClasificadorIa _clasificadorIa = new();
+    private readonly IServicioTransmisionTactica _transmisor = transmisor;
+    private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
 
     public bool EstaActiva => _tareaSimulacion != null && !_tareaSimulacion.IsCompleted;
 
@@ -84,17 +89,17 @@ public class ServicioSimulacion : IServicioSimulacion
                 string idCorto = amenaza.Id.ToString()[..8].ToUpper();
 
                 // Aseguramos que esta amenaza específica tenga su propio filtro de Kalman en el diccionario
-                if (!_filtrosPorAmenaza.ContainsKey(amenaza.Id))
+                if (!_filtrosPorAmenaza.TryGetValue(amenaza.Id, out var filtro))
                 {
-                    _filtrosPorAmenaza[amenaza.Id] = new FiltroKalman3D();
+                    filtro = new FiltroKalman3D();
+                    _filtrosPorAmenaza[amenaza.Id] = filtro;
                 }
 
                 // Calculamos la velocidad escalar actual del vector para la preclasificación
                 float velocidadEstimada = amenaza.Velocidad.Length();
 
                 // 3. PURIFICACIÓN (CAPA DE BACKEND): Filtro de Kalman auto-calibrado dinámicamente con RCS y velocidad
-                Vector3 posicionLimpia = _filtrosPorAmenaza[amenaza.Id]
-                    .Purificar(ecoSucio, amenaza.Rcs, velocidadEstimada);
+                Vector3 posicionLimpia = filtro.Purificar(ecoSucio, amenaza.Rcs, velocidadEstimada);
 
                 // 4. CLASIFICACIÓN CON IA: Evaluamos el perfil libre de ruido
                 var (tipoPredicho, certeza) = _clasificadorIa.PredecirTipo(amenaza.Rcs, velocidadEstimada);
@@ -102,12 +107,41 @@ public class ServicioSimulacion : IServicioSimulacion
                 // =========================================================================
                 // LOGS DE DEPURACIÓN EN CONSOLA (Visualización del Pipeline)
                 // =========================================================================
-                Console.WriteLine($"\n🛸 [AMENAZA EN SEGUIMIENTO: #{idCorto}]");
-                Console.WriteLine($"  ├─ Tipo Real   : {amenaza.TipoReal}");
-                Console.WriteLine($"  ├─ Posición Real: X:{amenaza.Posicion.X:F1}, Y:{amenaza.Posicion.Y:F1}, Z:{amenaza.Posicion.Z:F1}");
-                Console.WriteLine($"  ├─ Eco Sensor  : X:{ecoSucio.X:F1}, Y:{ecoSucio.Y:F1}, Z:{ecoSucio.Z:F1} (Ruido ~15m)");
-                Console.WriteLine($"  ├─ Filtro Kalman: X:{posicionLimpia.X:F1}, Y:{posicionLimpia.Y:F1}, Z:{posicionLimpia.Z:F1} (Suave)");
-                Console.WriteLine($"  └─ Veredicto IA : {tipoPredicho} ({certeza * 100:F2}% Certeza)");
+                var tramaTactica = new TramaTactica(
+                    amenaza.Id,
+                    tipoPredicho,
+                    certeza,
+                    posicionLimpia.X,
+                    posicionLimpia.Y,
+                    posicionLimpia.Z,
+                    velocidadEstimada * 3.6f,
+                    DateTime.UtcNow
+                );
+
+                await _transmisor.TransmitirAmenazaAsync(tramaTactica, tokenCancelacion);
+
+                if (!_origenesPorAmenaza.TryGetValue(amenaza.Id, out var posicionOrigen))
+                {
+                    posicionOrigen = posicionLimpia;
+                    _origenesPorAmenaza[amenaza.Id] = posicionOrigen;
+                }
+
+                var tipoEnum = Enum.TryParse<Clasificacion>(tipoPredicho, out var parsedEnum) ? parsedEnum : Clasificacion.Otro;
+
+                var incidenteTactico = new RegistroIncidente(
+                    IdAmenaza: amenaza.Id,
+                    TipoAmenaza: tipoEnum,
+                    HoraDeteccion: DateTime.UtcNow,
+                    PosicionOrigen: posicionOrigen,
+                    UltimaPosicionConocida: posicionLimpia,
+                    EstaNeutralizado: false
+                );
+
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var repositorioIncidentes = scope.ServiceProvider.GetRequiredService<IRepositorioIncidentes>();
+                    await repositorioIncidentes.RegistrarOActualizarIncidenteAsync(incidenteTactico);
+                }
             }
             await Task.Delay(1000, tokenCancelacion);
         }
