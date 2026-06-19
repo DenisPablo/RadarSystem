@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="RadarSystem.Core/RadarSystem.Core.csproj" />
-  <Project Path="RadarSystem.Simulator/RadarSystem.Simulator.csproj" />
-</Solution>
