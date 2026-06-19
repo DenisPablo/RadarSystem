@@ -24,6 +24,13 @@ public class RadarDbContext : DbContext
             // Mapeos de precisión numérica para coordenadas geográficas/cartesianas
             entity.Property(e => e.OrigenX).HasColumnType("real");
             entity.Property(e => e.UltimoX).HasColumnType("real");
+            
+            // Características cinemáticas de IA
+            entity.Property(e => e.VelocidadMedia).HasColumnType("real");
+            entity.Property(e => e.AceleracionMax).HasColumnType("real");
+            entity.Property(e => e.DeltaAltitud).HasColumnType("real");
+            entity.Property(e => e.VariabilidadGiro).HasColumnType("real");
+            entity.Property(e => e.RcsPromedio).HasColumnType("real");
         });
     }
 }

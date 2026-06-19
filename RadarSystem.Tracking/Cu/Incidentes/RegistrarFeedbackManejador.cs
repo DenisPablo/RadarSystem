@@ -27,7 +27,7 @@ public class RegistrarFeedbackManejador(IRepositorioIncidentes repositorioIncide
             _ => null
         };
 
-        await _repositorioIncidentes.ActualizarFeedbackAsync(request.IdAmenaza, confirmadoValor, request.CoincidePrediccion);
+        await _repositorioIncidentes.ActualizarFeedbackAsync(request.IdAmenaza, confirmadoValor, request.TipoRealOperador);
 
         // Retornamos el estado actualizado del incidente
         return await _repositorioIncidentes.ObtenerPorIdAmenazaAsync(request.IdAmenaza);

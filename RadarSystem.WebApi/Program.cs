@@ -46,6 +46,9 @@ builder.Services.AddCors(opciones =>
 
 var app = builder.Build();
 
+// Ejecutamos la migración de base de datos para asegurar el esquema antes de iniciar
+MigradorBaseDatos.Migrar(app.Services);
+
 // =========================================================================
 // 2. MIDDLEWARE Y ENRUTAMIENTO
 // =========================================================================

@@ -22,5 +22,12 @@ public class IncidenteDb
     public bool EstaNeutralizado { get; set; }
 
     public bool? Confirmado { get; set; }
-    public bool? CoincidePrediccion { get; set; } 
+    public int? TipoRealOperador { get; set; }
+    
+    // Variables de telemetría física para entrenamiento de IA
+    public float VelocidadMedia { get; set; }
+    public float AceleracionMax { get; set; }
+    public float DeltaAltitud { get; set; }
+    public float VariabilidadGiro { get; set; }
+    public float RcsPromedio { get; set; } 
 }

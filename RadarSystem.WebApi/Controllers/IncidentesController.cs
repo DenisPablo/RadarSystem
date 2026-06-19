@@ -23,7 +23,7 @@ public class IncidentesController(IMediator mediator) : ControllerBase
     [HttpPut("{idAmenaza}/feedback")]
     public async Task<IActionResult> RegistrarFeedback(Guid idAmenaza, [FromBody] FeedbackIncidenteDto dto)
     {
-        var command = new RegistrarFeedbackComando(idAmenaza, dto.Confirmado, dto.CoincidePrediccion);
+        var command = new RegistrarFeedbackComando(idAmenaza, dto.Confirmado, dto.TipoRealOperador);
         var incidente = await _mediator.Send(command);
 
         if (incidente == null)
@@ -34,8 +34,21 @@ public class IncidentesController(IMediator mediator) : ControllerBase
         return Ok(new
         {
             Mensaje = $"Feedback registrado con éxito para la traza #{idAmenaza.ToString()[..8].ToUpper()}.",
-            Confirmado = incidente?.Confirmado,
-            CoincidePrediccion = incidente?.CoincidePrediccion
+            incidente?.Confirmado,
+            TipoRealOperador = incidente?.TipoRealOperador?.ToString()
         });
+    }
+
+    [HttpGet("exportar")]
+    public async Task<IActionResult> Exportar([FromQuery] string formato = "entrenamiento")
+    {
+        var query = new ExportarIncidentesCsvQuery(formato);
+        var csvBytes = await _mediator.Send(query);
+
+        string nombreArchivo = formato.ToLower() == "crudo" 
+            ? "incidentes_base_datos.csv" 
+            : "dataset_operador_confirmado.csv";
+
+        return File(csvBytes, "text/csv", nombreArchivo);
     }
 }

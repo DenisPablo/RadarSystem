@@ -7,5 +7,5 @@ namespace RadarSystem.Tracking.Cu.Incidentes;
 public record RegistrarFeedbackComando(
     Guid IdAmenaza,
     string? Confirmado,
-    bool CoincidePrediccion
+    Clasificacion? TipoRealOperador
 ) : IRequest<RegistroIncidente?>;

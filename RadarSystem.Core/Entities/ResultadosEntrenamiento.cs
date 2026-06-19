@@ -1,4 +1,4 @@
-namespace RadarSystem.ML;
+namespace RadarSystem.Core.Entities;
 
 public record ResultadosEntrenamiento(
     long TiempoEntrenamientoMs,

@@ -10,5 +10,5 @@ public interface IRepositorioIncidentes
     Task RegistrarOActualizarIncidenteAsync(RegistroIncidente incidente);
     Task<IEnumerable<RegistroIncidente>> ObtenerTodosAsync();
     Task<RegistroIncidente?> ObtenerPorIdAmenazaAsync(Guid idAmenaza);
-    Task ActualizarFeedbackAsync(Guid idAmenaza, bool? confirmado, bool coincidePrediccion);
+    Task ActualizarFeedbackAsync(Guid idAmenaza, bool? confirmado, Clasificacion? tipoRealOperador);
 }

@@ -39,8 +39,13 @@ public class RepositorioIncidentes : IRepositorioIncidentes
                 UltimoY = incidente.UltimaPosicionConocida.Y,
                 UltimoZ = incidente.UltimaPosicionConocida.Z,
                 EstaNeutralizado = incidente.EstaNeutralizado,
-                Confirmado = incidente.Confirmado, // Sincroniza el estado del dominio si se provee
-                CoincidePrediccion = incidente.CoincidePrediccion
+                Confirmado = incidente.Confirmado,
+                TipoRealOperador = (int?)incidente.TipoRealOperador,
+                VelocidadMedia = incidente.VelocidadMedia,
+                AceleracionMax = incidente.AceleracionMax,
+                DeltaAltitud = incidente.DeltaAltitud,
+                VariabilidadGiro = incidente.VariabilidadGiro,
+                RcsPromedio = incidente.RcsPromedio
             };
 
             await _context.Incidentes.AddAsync(nuevoIncidente);
@@ -52,6 +57,11 @@ public class RepositorioIncidentes : IRepositorioIncidentes
             existente.UltimoY = incidente.UltimaPosicionConocida.Y;
             existente.UltimoZ = incidente.UltimaPosicionConocida.Z;
             existente.EstaNeutralizado = incidente.EstaNeutralizado;
+            existente.VelocidadMedia = incidente.VelocidadMedia;
+            existente.AceleracionMax = incidente.AceleracionMax;
+            existente.DeltaAltitud = incidente.DeltaAltitud;
+            existente.VariabilidadGiro = incidente.VariabilidadGiro;
+            existente.RcsPromedio = incidente.RcsPromedio;
         }
 
         // Confirmamos los cambios de forma asíncrona en PostgreSQL
@@ -72,7 +82,12 @@ public class RepositorioIncidentes : IRepositorioIncidentes
             UltimaPosicionConocida: new Vector3(db.UltimoX, db.UltimoY, db.UltimoZ),
             EstaNeutralizado: db.EstaNeutralizado,
             Confirmado: db.Confirmado,
-            CoincidePrediccion: db.CoincidePrediccion
+            TipoRealOperador: db.TipoRealOperador.HasValue ? (Clasificacion)db.TipoRealOperador.Value : null,
+            VelocidadMedia: db.VelocidadMedia,
+            AceleracionMax: db.AceleracionMax,
+            DeltaAltitud: db.DeltaAltitud,
+            VariabilidadGiro: db.VariabilidadGiro,
+            RcsPromedio: db.RcsPromedio
         ));
     }
 
@@ -91,11 +106,16 @@ public class RepositorioIncidentes : IRepositorioIncidentes
             UltimaPosicionConocida: new Vector3(db.UltimoX, db.UltimoY, db.UltimoZ),
             EstaNeutralizado: db.EstaNeutralizado,
             Confirmado: db.Confirmado,
-            CoincidePrediccion: db.CoincidePrediccion
+            TipoRealOperador: db.TipoRealOperador.HasValue ? (Clasificacion)db.TipoRealOperador.Value : null,
+            VelocidadMedia: db.VelocidadMedia,
+            AceleracionMax: db.AceleracionMax,
+            DeltaAltitud: db.DeltaAltitud,
+            VariabilidadGiro: db.VariabilidadGiro,
+            RcsPromedio: db.RcsPromedio
         );
     }
 
-    public async Task ActualizarFeedbackAsync(Guid idAmenaza, bool? confirmado, bool coincidePrediccion)
+    public async Task ActualizarFeedbackAsync(Guid idAmenaza, bool? confirmado, Clasificacion? tipoRealOperador)
     {
         var existente = await _context.Incidentes
             .FirstOrDefaultAsync(x => x.IdAmenaza == idAmenaza);
@@ -103,7 +123,7 @@ public class RepositorioIncidentes : IRepositorioIncidentes
         if (existente != null)
         {
             existente.Confirmado = confirmado;
-            existente.CoincidePrediccion = coincidePrediccion;
+            existente.TipoRealOperador = (int?)tipoRealOperador;
             await _context.SaveChangesAsync();
         }
     }

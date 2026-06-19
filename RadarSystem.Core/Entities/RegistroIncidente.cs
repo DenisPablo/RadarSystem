@@ -11,5 +11,10 @@ public readonly record struct RegistroIncidente(
     Vector3 UltimaPosicionConocida,
     bool EstaNeutralizado,
     bool? Confirmado = null,
-    bool? CoincidePrediccion = null
+    Clasificacion? TipoRealOperador = null,
+    float VelocidadMedia = 0f,
+    float AceleracionMax = 0f,
+    float DeltaAltitud = 0f,
+    float VariabilidadGiro = 0f,
+    float RcsPromedio = 0f
 );

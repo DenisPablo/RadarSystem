@@ -2,25 +2,28 @@ using System;
 using System.IO;
 using Microsoft.ML;
 using RadarSystem.Core.Entities;
+using RadarSystem.Core.Interfaces;
 
 namespace RadarSystem.ML;
 
-public class ClasificadorIa
+public class ClasificadorIa : IClasificadorIa
 {
-    private readonly PredictionEngine<DatosAmenaza, PrediccionAmenaza>? _predEngine;
+    private string _algoritmoActivo = "Heurístico";
+    private string _versionActiva = "N/A";
+    private string _rutaActiva = "Ninguna";
+    private PredictionEngine<DatosAmenaza, PrediccionAmenaza>? _predEngine;
+    private readonly object _lock = new();
 
     public ClasificadorIa()
     {
         try
         {
+            // Ruta por defecto inicial
             string rutaModelo = Path.Combine(AppContext.BaseDirectory, "Modelos", "modelo.zip");
 
             if (File.Exists(rutaModelo))
             {
-                var mlContext = new MLContext(seed: 42);
-                var modelo = mlContext.Model.Load(rutaModelo, out _);
-                _predEngine = mlContext.Model.CreatePredictionEngine<DatosAmenaza, PrediccionAmenaza>(modelo);
-                Console.WriteLine($"[IA] Modelo cargado con éxito desde: {rutaModelo}");
+                CargarModelo(rutaModelo, "sdca", "activo");
             }
             else
             {
@@ -34,22 +37,65 @@ public class ClasificadorIa
         }
     }
 
-    public (string Tipo, float Certeza) PredecirTipo(double rcs, float velocidad)
+    public void CargarModelo(string rutaModelo, string algoritmo, string version)
     {
-        if (_predEngine != null)
+        lock (_lock)
+        {
+            try
+            {
+                if (File.Exists(rutaModelo))
+                {
+                    var mlContext = new MLContext(seed: 42);
+                    var modelo = mlContext.Model.Load(rutaModelo, out _);
+                    _predEngine = mlContext.Model.CreatePredictionEngine<DatosAmenaza, PrediccionAmenaza>(modelo);
+                    _algoritmoActivo = algoritmo;
+                    _versionActiva = version;
+                    _rutaActiva = rutaModelo;
+                    Console.WriteLine($"[IA] Modelo cargado con éxito ({algoritmo} - {version}) desde: {rutaModelo}");
+                }
+                else
+                {
+                    throw new FileNotFoundException($"No se encontró el archivo del modelo en: {rutaModelo}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[IA] Error al inicializar el modelo ML.NET desde {rutaModelo}: {ex.Message}");
+                throw;
+            }
+        }
+    }
+
+    public (string Algoritmo, string Version, string Ruta) ObtenerModeloActivo()
+    {
+        lock (_lock)
+        {
+            return (_algoritmoActivo, _versionActiva, _rutaActiva);
+        }
+    }
+
+    public (string Tipo, float Certeza) PredecirTipo(float rcs, float velocidad)
+    {
+        PredictionEngine<DatosAmenaza, PrediccionAmenaza>? engine;
+        lock (_lock)
+        {
+            engine = _predEngine;
+        }
+
+        if (engine != null)
         {
             try
             {
                 var input = new DatosAmenaza
                 {
-                    RcsPromedio = (float)rcs,
+                    RcsPromedio = rcs,
                     VelocidadMedia = velocidad,
                     AceleracionMax = 0,
                     DeltaAltitud = 0,
                     VariabilidadGiro = 0
                 };
 
-                var prediccion = _predEngine.Predict(input);
+                var prediccion = engine.Predict(input);
                 Clasificacion tipo = (Clasificacion)prediccion.EtiquetaPredicha;
 
                 float certeza = 1.0f;
